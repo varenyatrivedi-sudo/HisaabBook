@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#245b8f">
+  <meta name="description" content="HisaabBook browser-only accounting demo. Data stays in this browser.">
+  <title>HisaabBook — Browser Demo</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    window.addEventListener('error', function (event) {
+      var root = document.getElementById('app');
+      if (!root) return;
+      var message = event && event.message ? event.message : 'A browser script failed to load.';
+      root.innerHTML = '<div class="boot-fallback"><div class="boot-card"><div class="boot-brand">HisaabBook</div><div class="boot-sub">Browser-only demonstration</div><div class="boot-error">The page could not start.\n' + String(message).replace(/[&<>]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}) + '</div></div></div>';
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      var root = document.getElementById('app');
+      if (!root || !root.querySelector('.loading-screen')) return;
+      var reason = event && event.reason && event.reason.message ? event.reason.message : 'An unexpected startup error occurred.';
+      root.innerHTML = '<div class="boot-fallback"><div class="boot-card"><div class="boot-brand">HisaabBook</div><div class="boot-error">' + String(reason).replace(/[&<>]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}) + '</div></div></div>';
+    });
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div class="boot-fallback"><div class="boot-card"><div class="boot-brand">HisaabBook</div><div class="boot-sub">Opening browser-only demo…</div></div></div>
+  </div>
+  <div id="toast-root" aria-live="polite"></div>
+  <script src="./storage.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('./service-worker.js').catch(function (err) { console.warn('Offline cache was not registered:', err); }); });
+    }
+  </script>
+</body>
+</html>
